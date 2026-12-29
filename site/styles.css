@@ -101,6 +101,9 @@ h1,h2,h3{ font-family:var(--head); }
 .cards .txt{ min-width:0; }
 .cards .name{ display:block; font-weight:700; color:var(--accent); }
 .cards .desc{ display:block; margin-top:2px; font-size:14px; color:var(--text-dim); }
+.cards .feature a{ flex-wrap:wrap; }
+.cards .feature .txt{ flex:1 1 220px; }
+.cards .shot{ width:100%; height:auto; border:1px solid var(--border); border-radius:6px; }
 .cards a:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; border-radius:var(--radius); }
 
 [hidden]{ display:none !important; }
