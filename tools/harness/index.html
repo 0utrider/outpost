@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- A stand-in for the parts of Foundry the panel uses, so the real module code runs in a plain browser. For tests, not shipped.
+     Serve the repo's root as /modules/outrider-outpost/ (tools/harness/run.mjs does). -->
+<html><head><base href="/"><meta charset="utf-8">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/modules/outrider-outpost/styles/main.css">
+<style>
+body{margin:0;background:#2b2a31;font:14px/1.4 system-ui;--color-text-primary:#ebe6f2;--color-text-secondary:#aaa3b8;--win:#17151d;--field:#0f0d14;--edge:#4a4258;color:var(--color-text-primary)}
+body.theme-light{--color-text-primary:#231c2e;--color-text-secondary:#5f566d;--win:#f5f1e9;--field:#fff;--edge:#b9adc9}
+*{box-sizing:border-box}
+.application{position:absolute;left:20px;top:20px;display:flex;flex-direction:column;background:var(--win);border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.window-header{height:34px;padding:8px;background:#0c0a10;color:#eee;flex:none}.window-content{flex:1;min-height:0}
+button{font:inherit;display:inline-flex;align-items:center;cursor:pointer;border-radius:5px;border:1px solid var(--button-border-color,var(--edge));background:var(--button-background-color,transparent);color:var(--button-text-color,inherit)}
+button:disabled{opacity:.4}select,input{font:inherit;color:inherit;background:var(--field);border:1px solid var(--edge);border-radius:5px;height:30px;padding:0 8px}input[type=checkbox]{height:auto}
+</style></head><body><script type="module" src="/modules/outrider-outpost/tools/harness/foundry.js"></script></body></html>

@@ -1,0 +1,113 @@
+{
+  "catalogVersion": 1,
+  "mods": [
+    {
+      "id": "outrider-armed",
+      "title": "Outrider's Armed & Dangerous",
+      "short": "Armed & Dangerous",
+      "icon": "assets/mods/outrider-armed.webp",
+      "tagline": "See who is armed before they swing.",
+      "summary": "Token icons that show at a glance whether a creature is armed, what is in its hands, and whether it has natural attacks.",
+      "repo": "https://github.com/0utrider/outrider-armed",
+      "systems": [
+        "pf2e",
+        "sf2e"
+      ]
+    },
+    {
+      "id": "outrider-cantrips",
+      "title": "Outrider's Cantrips",
+      "short": "Cantrips",
+      "icon": "assets/mods/outrider-cantrips.webp",
+      "tagline": "Less bookkeeping for every caster.",
+      "summary": "Quality of life for cantrips and cantrip-like abilities that follows the rules as written, plus optional house rules.",
+      "repo": "https://github.com/0utrider/outrider-cantrips",
+      "systems": [
+        "pf2e",
+        "sf2e"
+      ]
+    },
+    {
+      "id": "outrider-hero-points",
+      "title": "Outrider's Hero Points",
+      "short": "Hero Points",
+      "icon": "assets/mods/outrider-hero-points.webp",
+      "tagline": "Make the reroll feel heroic.",
+      "summary": "A bonus die on Hero Point rerolls with a polished-metal look, reroll rules, a shared log and Pass the Torch.",
+      "repo": "https://github.com/0utrider/outrider-hero-points",
+      "systems": [
+        "pf2e",
+        "sf2e"
+      ]
+    },
+    {
+      "id": "outrider-rng",
+      "title": "Outrider's RNG",
+      "short": "RNG",
+      "icon": "assets/mods/outrider-rng.webp",
+      "tagline": "Dice nobody can predict.",
+      "summary": "Replaces Foundry's random numbers with cryptographically secure ones, and keeps a roll history for the table.",
+      "repo": "https://github.com/0utrider/outrider-rng"
+    },
+    {
+      "id": "outrider-stellar-attunement",
+      "title": "Outrider's Stellar Attunement",
+      "short": "Stellar Attunement",
+      "icon": "assets/mods/outrider-stellar-attunement.webp",
+      "tagline": "Graviton, Photon, and art that keeps up.",
+      "summary": "A Solarian helper that cycles Stellar Attunement and swaps token art to match.",
+      "repo": "https://github.com/0utrider/outrider-stellar-attunement",
+      "systems": [
+        "sf2e"
+      ]
+    },
+    {
+      "id": "dicey",
+      "title": "Things Got Dicey",
+      "short": "Things Got Dicey",
+      "icon": "assets/mods/outrider-dicey.webp",
+      "tagline": "The odd sibling of the dice family.",
+      "summary": "Holiday, dragon and damage type dice sets for Dice So Nice, with screen effects and sounds. Even better with Dicer.",
+      "repo": "https://github.com/0utrider/dicey"
+    },
+    {
+      "id": "outrider-web-tools",
+      "title": "Outrider's Web Tools",
+      "short": "Web Tools",
+      "icon": "assets/mods/outrider-web-tools.webp",
+      "tagline": "The calculators, without leaving the table.",
+      "summary": "Opens the Pathfinder and Starfinder Tools in popup windows from inside Foundry.",
+      "repo": "https://github.com/0utrider/outrider-web-tools",
+      "systems": [
+        "pf2e",
+        "sf2e"
+      ]
+    }
+  ],
+  "collabs": [
+    {
+      "title": "Necromancer Thrall Helper",
+      "by": "kerplunk177",
+      "text": "PF2e Necromancer tools: Thrall Strikes and abilities, GM-approved summons.",
+      "url": "https://github.com/kerplunk177/necromancer-thrall-helper"
+    },
+    {
+      "title": "Dicer",
+      "by": "roileaf",
+      "text": "Physics-simulated 3D dice, in sync for every player.",
+      "url": "https://github.com/roileaf/dicer"
+    },
+    {
+      "title": "Animater",
+      "by": "roileaf",
+      "text": "Automated animations for PF2e, SF2e and more.",
+      "url": "https://github.com/roileaf/animater"
+    },
+    {
+      "title": "PF2E Visioner",
+      "by": "roileaf",
+      "text": "Visibility and cover toolkit with per-creature controls.",
+      "url": "https://github.com/roileaf/pf2e-visioner"
+    }
+  ]
+}
