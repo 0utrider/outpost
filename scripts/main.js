@@ -1,5 +1,6 @@
 /** Entry point: the dev build guard, the public API and start-up. */
 import { DATA_ID, I18N_ROOT, PACKAGE_ID, prodActive } from "./constants.js";
+import { syncContent } from "./content.js";
 import { loadBundled, notice } from "./family.js";
 import { outpost } from "./pages.js";
 import { OutpostPanel } from "./panel.js";
@@ -29,6 +30,7 @@ Hooks.once("ready", async () => {
     return;
   }
   await loadBundled();
+  syncContent(); // on its own: the panel does not wait for it
   console.log(`${PACKAGE_ID} | ready`);
   await notice(open, T);
 });

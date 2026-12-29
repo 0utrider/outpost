@@ -1,0 +1,13 @@
+{
+  "_id": "oopMacroPanel001",
+  "name": "Outpost Panel",
+  "type": "script",
+  "img": "modules/outrider-outpost/assets/outpost-128.webp",
+  "scope": "global",
+  "command": "// Opens the Outpost Panel: the settings of every Outrider module.\n// Part of Outrider's Outpost - 0utrider.github.io/outpost\nconst outpost = [\"outrider-outpost\", \"outrider-outpost-dev\"].map((id) => game.modules.get(id)).find((m) => m?.active && m.api);\nif (outpost) outpost.api.open();\nelse ui.notifications.warn(\"Outrider's Outpost is not active in this world.\");\n",
+  "folder": null,
+  "sort": 100000,
+  "ownership": { "default": 0 },
+  "flags": {},
+  "_key": "!macros!oopMacroPanel001"
+}

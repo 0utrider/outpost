@@ -5,3 +5,5 @@ Thumbs.db
 .vscode/
 .idea/
 *Zone.Identifier
+# Compendium packs are LevelDB folders, and their .log files are part of them.
+!packs/**/*.log

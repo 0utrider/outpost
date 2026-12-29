@@ -32,7 +32,8 @@ In Foundry's setup screen, choose Add-on Modules, Install Module, and paste this
 https://github.com/0utrider/outpost/releases/latest/download/module.json
 ```
 
-Then turn on "Outrider's Outpost" in your world. Open it from Configure Settings.
+Then turn on "Outrider's Outpost" in your world. Open it from Configure Settings, or with the "Outpost Panel"
+macro in the "Outrider's Mods" folder of the Macros sidebar.
 
 ## The modules
 
@@ -58,7 +59,8 @@ Modules by other authors, linked from the site: [Necromancer Thrall Helper](http
 ## Layout
 
 - `site/`: the GitHub Pages site, deployed by `.github/workflows/pages.yml`.
-- `module.json`, `scripts/`, `styles/`, `lang/`, `data/`, `assets/`: the Foundry VTT module `outrider-outpost`.
+- `module.json`, `scripts/`, `styles/`, `lang/`, `data/`, `assets/`, `packs/`: the Foundry VTT module `outrider-outpost`.
+- `src/packs/`: the source of the macro pack, built with `tools/build-packs.mjs`.
 - `docs/`: how a module adds its pages to the panel.
 - `tools/`: development scripts, the browser test and the release zip.
 

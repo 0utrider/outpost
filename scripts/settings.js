@@ -7,6 +7,7 @@ const SETTINGS = {
   notify: { type: Boolean, default: true },
   dismissed: { type: Array, default: [] }, // banner ids this user closed
   seen: { type: Object, default: {} }, // what the load notice already told: { mods: [ids], majors: { id: n } }
+  syncedVersion: { type: String, default: "", scope: "world" }, // the version whose macro this world has (content.js)
   cache: { type: Object, default: {} }, // the last online check: { at, catalog, versions }
 };
 

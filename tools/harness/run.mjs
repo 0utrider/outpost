@@ -100,6 +100,7 @@ async function gm() {
   await p.locator("[data-action=macros]").click();
   await p.waitForFunction(() => log.calls.some((c) => c[0] === "tour"));
   check("the Macros button points at the folder and clears the view", await p.evaluate(() => log.calls.some((c) => c[0] === "minimize") && game.folders._expanded["Folder.mf"] === true));
+  check("minimized, the window can shrink to its title bar", JSON.stringify(await p.evaluate(() => { const el = document.querySelector(".oop-panel"), size = () => { const c = getComputedStyle(el); return [c.minWidth, c.minHeight]; }; const open = size(); el.classList.add("minimized"); const small = size(); el.classList.remove("minimized"); return [open, small]; })) === '[["380px","320px"],["0px","0px"]]');
   await go(p, "newcomer");
   check("no Macros button without a folder", (await p.locator("[data-action=macros]").count()) === 0);
   await go(p, "dicey", "effects");
@@ -236,7 +237,31 @@ async function bridge() {
   check("macro with Outpost: opens the module's page", (await on.locator(".oop-mod.is-open").getAttribute("data-mod")) === "dicey");
 }
 
-const results = await Promise.allSettled([gm(), states(), offline(), player(), narrow(), bridge()]);
+async function macro() {
+  const p = await open("world=1");
+  const look = () => p.evaluate(async () => { await syncContent(); return [...game.macros].map((m) => [m.name, m.folder?.name ?? null, m.ownership?.default]); });
+  const first = await look();
+  check("the macro lands in the base folder, visible to players", JSON.stringify(first) === '[["Outpost Panel","Outrider\'s Mods",2]]', first);
+  check("so does the pack", (await p.evaluate(() => game.packs[0].folder?.id)) === "outridersModsCmp");
+  await p.evaluate(() => { log.calls.length = 0; });
+  check("a second load changes nothing", (await look()).length === 1 && (await p.evaluate(() => log.calls.length)) === 0);
+  await p.evaluate(async () => { const m = [...game.macros][0]; await Folder.implementation.create({ _id: "own", name: "Mine" }); await m.update({ folder: "own" }); await game.settings.set("outrider-outpost", "syncedVersion", "old"); });
+  check("one the GM moved stays there, also on an update", (await look())[0][1] === "Mine");
+  await p.evaluate(() => game.macros.clear());
+  check("a deleted one comes back", (await look())[0]?.[1] === "Outrider's Mods");
+  await p.evaluate(() => new Function([...game.macros][0].command)());
+  await p.waitForSelector(".oop-panel");
+  check("the macro opens the panel", (await txt(p, ".oop-page h2")) === "Your modules");
+  await p.evaluate(() => { game.modules.get("outrider-outpost").active = false; new Function([...game.macros][0].command)(); });
+  check("and says why when Outpost is off", (await p.evaluate(() => log.notes.at(-1)[1])).includes("not active"));
+  const dev = await open("world=dev");
+  check("a world that had the dev build keeps one macro", JSON.stringify(await dev.evaluate(async () => { await syncContent(); return [...game.macros].map((m) => [m.folder?.name, m.img]); })) === '[["Outrider\'s Mods","modules/outrider-outpost/assets/outpost-128.webp"]]');
+  const player = await open("world=1&role=player");
+  check("players write nothing", (await player.evaluate(async () => { await syncContent(); return game.macros.size + game.folders.size; })) === 0);
+  check("no page errors", !p.errors.length && !dev.errors.length, [p.errors, dev.errors]);
+}
+
+const results = await Promise.allSettled([gm(), states(), offline(), player(), narrow(), bridge(), macro()]);
 for (const r of results) if (r.status === "rejected") { bad++; console.log("FAIL", r.reason.message.split("\n").slice(0, 6).join(" | ")); }
 await browser.close();
 server.close();

@@ -98,10 +98,35 @@ if (bridge || q.has("bridged")) {
   const { connectOutpost } = await import("/modules/outrider-outpost/docs/outpost-bridge.js");
   for (const [id, name] of [["dicey", "Things Got Dicey"], ["newcomer", "Newcomer"]]) (window.openers ??= {})[id] = connectOutpost({ packageId: id, name, menuKey: "oldWindow", gmOnly: id === "newcomer", declaration: () => id === "newcomer" ? null : ({ schema: 1, id, sections: [{ id: "main", label: "Main", icon: "fa-solid fa-star", fields: [{ key: "hello", type: "note", label: "Hello" }] }] }) });
 }
+if (q.has("world")) { // enough documents to run the macro sync, with the pack's real source
+  class Collection extends Map {
+    [Symbol.iterator]() { return this.values(); }
+    filter(fn) { return [...this.values()].filter(fn); }
+    some(fn) { return [...this.values()].some(fn); }
+  }
+  const setPath = (o, path, v) => { const keys = path.split("."), last = keys.pop(); keys.reduce((x, k) => (x[k] ??= {}), o)[last] = v; };
+  const make = (all, link) => ({ create: async (data) => {
+    const doc = { ...structuredClone(data), id: data._id ?? `doc${all.size}`, getFlag(ns, k) { return this.flags?.[ns]?.[k]; } };
+    doc.folder = link(data.folder);
+    doc.update = async (change) => { log.calls.push(["update", doc.name]); for (const [k, v] of Object.entries(change)) k === "folder" ? (doc.folder = link(v)) : setPath(doc, k, v); };
+    all.set(doc.id, doc);
+    return doc;
+  } });
+  Object.assign(game, { release: { generation: 14 }, users: { activeGM: { isSelf: game.user.isGM } }, folders: new Collection(), macros: new Collection() });
+  const folder = (id) => game.folders.get(id) ?? null;
+  window.Folder = { implementation: make(game.folders, folder) };
+  window.Macro = { implementation: make(game.macros, folder) };
+  window.CONST = { DOCUMENT_OWNERSHIP_LEVELS: { OBSERVER: 2 } };
+  const source = await (await fetch("/modules/outrider-outpost/src/packs/outrider-outpost-macros/outpost-panel.json")).json();
+  const pack = { metadata: { packageType: "module", packageName: "outrider-outpost", type: "Macro" }, folder: null, index: [source], getDocuments: async () => [{ ...source, id: source._id }], configure: async ({ folder: f }) => { pack.folder = folder(f); } };
+  game.packs = [pack];
+  if (q.get("world") === "dev") await Macro.implementation.create({ name: "Outpost Panel", folder: null, img: "modules/outrider-outpost-dev/assets/outpost-128.webp", flags: { "outrider-outpost-dev": { syncedFrom: source._id } } });
+  window.syncContent = async () => (await import("/modules/outrider-outpost/scripts/content.js")).syncContent();
+}
 if (!bridge) await import("/modules/outrider-outpost/scripts/main.js");
 for (const h of ["init", "setup", "ready"]) await Hooks.run(h);
 window.api = game.modules.get("outrider-outpost")?.api;
-game.folders = new Map([["mf", { id: "mf", uuid: "Folder.mf", visible: false, displayed: true, folder: null }]]);
+game.folders ??= new Map([["mf", { id: "mf", uuid: "Folder.mf", visible: false, displayed: true, folder: null }]]);
 game.folders._expanded = {};
 ui.sidebar = { expand() {}, changeTab: (t) => log.calls.push(["tab", t]) };
 ui.macros = { render: async () => document.body.insertAdjacentHTML("beforeend", '<div id="macros" style="position:absolute;right:10px;top:200px"><li data-folder-id="mf"><header>Dicey</header></li></div>') };
