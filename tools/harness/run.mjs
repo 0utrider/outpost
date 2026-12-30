@@ -140,6 +140,8 @@ async function states() {
   check("live page shows", (await p.locator(".oop-page iframe").getAttribute("sandbox")).includes("allow-scripts") && !(await p.locator(".oop-page iframe").getAttribute("sandbox")).includes("same-origin"));
   await p.locator("[data-action=copyManifest]").click();
   await go(p, "outrider-outpost", "about");
+  const links = await p.locator(".oop-iconlink").evaluateAll((all) => all.map((a) => [a.href, a.target, a.getAttribute("aria-label")]));
+  check("collaborations link to Foundry and GitHub, in a new tab", links.length === 10 && links.every(([href, target, label], i) => target === "_blank" && label && href.startsWith(i % 2 ? "https://github.com/" : "https://foundryvtt.com/packages/")), links);
   await shot(p, "real-about");
   await p.locator("[data-action=support]").click();
   const copied = await p.evaluate(() => log.copied);

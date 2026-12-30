@@ -8,6 +8,11 @@ const L = (key) => `${I18N_ROOT}.${key}`;
 const field = (key, extra) => ({ key, type: "switch", gm: true, label: L(`Field.${key}.Name`), hint: L(`Field.${key}.Hint`), ...extra });
 const link = (url, label, cls = "") => `<a class="${cls}" href="${esc(webUrl(url) ?? "#")}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 
+/** A small button to a module's page elsewhere. Nothing when the list has no such page, or no safe link. */
+const iconLink = (url, label, inner) => (webUrl(url) ? `<a class="oop-iconlink" href="${esc(webUrl(url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" data-tooltip="${esc(label)}">${inner}</a>` : "");
+const collab = (c) => `<li class="oop-item"><div><strong>${esc(c.title)}</strong> <span class="oop-quiet">${esc(T("About.By", { name: c.by }))}</span><p>${esc(c.text)}</p></div>
+      <span class="oop-iconlinks">${iconLink(c.foundry, T("About.OnFoundry", { name: c.title }), '<img src="icons/vtt-512.png" alt="">')}${iconLink(c.url, T("About.OnGitHub", { name: c.title }), icon("fa-brands fa-github"))}</span></li>`;
+
 export const outpost = {
   schema: 1,
   id: DATA_ID,
@@ -45,7 +50,7 @@ function home({ shown }) {
 function about() {
   return `<h2>${esc(T("Page.about"))}</h2><p>${esc(T("About.Intro"))}</p>
     <div class="oop-coffee"><img src="modules/${PACKAGE_ID}/assets/coffee.webp" alt=""><div><strong>${esc(T("About.CoffeeTitle"))}</strong><p>${esc(T("About.Coffee"))}</p></div>${link("https://buymeacoffee.com/outrider", T("About.CoffeeButton"), "oop-linkbtn")}</div>
-    <h3>${esc(T("About.Collabs"))}</h3><ul class="oop-items">${collabs().map((c) => `<li class="oop-item"><div><strong>${esc(c.title)}</strong> <span class="oop-quiet">${esc(T("About.By", { name: c.by }))}</span><p>${esc(c.text)}</p></div>${link(c.url, T("View"))}</li>`).join("")}</ul>
+    <h3>${esc(T("About.Collabs"))}</h3><p class="oop-quiet">${esc(T("About.CollabsNote"))}</p><ul class="oop-items">${collabs().map(collab).join("")}</ul>
     <h3>${esc(T("About.Help"))}</h3><div class="oop-help"><p>${esc(T("About.Support"))}</p><button type="button" data-action="support">${icon("fa-solid fa-copy")} ${esc(T("About.CopySupport"))}</button></div>
     <p class="oop-quiet">${esc(T("About.Credit"))} ${link("https://github.com/roi007leaf/animater", "Animater")} ${esc(T("About.CreditBy"))}</p>`;
 }

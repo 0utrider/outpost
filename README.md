@@ -52,9 +52,9 @@ https://0utrider.github.io/pathfinder/.
 
 ## Collaborations
 
-Modules by other authors, linked from the site: [Necromancer Thrall Helper](https://github.com/kerplunk177/necromancer-thrall-helper),
-[Animater](https://github.com/roileaf/animater), [Dicer](https://github.com/roileaf/dicer) and
-[PF2E Visioner](https://github.com/roileaf/pf2e-visioner). Things Got Dicey is an unofficial theme pack for Dicer.
+Modules by other authors that I have contributed to: [Necromancer Thrall Helper](https://github.com/kerplunk177/necromancer-thrall-helper),
+[Animater](https://github.com/roileaf/animater), [Dicer](https://github.com/roileaf/dicer),
+[PF2e Combater](https://github.com/roileaf/combater) and [PF2E Visioner](https://github.com/roileaf/pf2e-visioner). Things Got Dicey is an unofficial theme pack for Dicer.
 
 ## Layout
 

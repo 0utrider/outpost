@@ -104,6 +104,15 @@ h1,h2,h3{ font-family:var(--head); }
 .cards .feature a{ flex-wrap:wrap; }
 .cards .feature .txt{ flex:1 1 220px; }
 .cards .shot{ width:100%; height:auto; border:1px solid var(--border); border-radius:6px; }
+.cards .by{ font-weight:400; font-size:13px; color:var(--text-dim); }
+.cards .linked{ display:flex; align-items:center; padding-right:12px; }
+.cards .linked a:first-child{ flex:1; min-width:0; }
+.cards .icon{ flex-shrink:0; justify-content:center; width:40px; height:40px; padding:0; border-radius:var(--radius); }
+.cards .icon:hover{ background:var(--accent-soft); }
+.cards .feature{ position:relative; padding-right:0; }
+.cards .feature .txt{ padding-right:80px; }
+.cards .feature .icon{ position:absolute; top:16px; right:12px; }
+.cards .feature .icon:nth-child(2){ right:52px; }
 .cards a:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; border-radius:var(--radius); }
 
 [hidden]{ display:none !important; }

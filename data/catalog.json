@@ -89,25 +89,36 @@
       "title": "Necromancer Thrall Helper",
       "by": "kerplunk177",
       "text": "PF2e Necromancer tools: Thrall Strikes and abilities, GM-approved summons.",
-      "url": "https://github.com/kerplunk177/necromancer-thrall-helper"
+      "url": "https://github.com/kerplunk177/necromancer-thrall-helper",
+      "foundry": "https://foundryvtt.com/packages/necromancer-thrall-helper"
     },
     {
       "title": "Dicer",
       "by": "roileaf",
-      "text": "Physics-simulated 3D dice, in sync for every player.",
-      "url": "https://github.com/roileaf/dicer"
+      "text": "Looks, effects, sounds and pets for Dice So Nice.",
+      "url": "https://github.com/roileaf/dicer",
+      "foundry": "https://foundryvtt.com/packages/dicer"
     },
     {
       "title": "Animater",
       "by": "roileaf",
       "text": "Automated animations for PF2e, SF2e and more.",
-      "url": "https://github.com/roileaf/animater"
+      "url": "https://github.com/roileaf/animater",
+      "foundry": "https://foundryvtt.com/packages/animater"
+    },
+    {
+      "title": "PF2e Combater",
+      "by": "roileaf",
+      "text": "Floating combat advisor for PF2e, SF2e and D&D 5e. Helps plan a turn and carry it out.",
+      "url": "https://github.com/roileaf/combater",
+      "foundry": "https://foundryvtt.com/packages/pf2e-combater"
     },
     {
       "title": "PF2E Visioner",
       "by": "roileaf",
       "text": "Visibility and cover toolkit with per-creature controls.",
-      "url": "https://github.com/roileaf/pf2e-visioner"
+      "url": "https://github.com/roileaf/pf2e-visioner",
+      "foundry": "https://foundryvtt.com/packages/pf2e-visioner"
     }
   ]
 }
