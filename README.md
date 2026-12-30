@@ -58,7 +58,7 @@ Modules by other authors that I have contributed to: [Necromancer Thrall Helper]
 
 ## Layout
 
-- `site/`: the GitHub Pages site, deployed by `.github/workflows/pages.yml`.
+- `site/`: the GitHub Pages site, deployed by `.github/workflows/pages.yml`, which adds `data/catalog.json` for the panel to read.
 - `module.json`, `scripts/`, `styles/`, `lang/`, `data/`, `assets/`, `packs/`: the Foundry VTT module `outrider-outpost`.
 - `src/packs/`: the source of the macro pack, built with `tools/build-packs.mjs`.
 - `docs/`: how a module adds its pages to the panel.

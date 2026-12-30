@@ -1,9 +1,9 @@
-# Goes to .github/workflows/pages.yml in 0utrider/outpost. Deploys site/ only.
+# Deploys site/, plus the module list and its icons, which the panel reads from the site.
 name: Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**']
+    paths: ['site/**', 'data/catalog.json', 'assets/mods/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Add the module list and its icons
+        run: |
+          python3 -m json.tool data/catalog.json > /dev/null
+          mkdir -p site/assets
+          cp data/catalog.json site/catalog.json
+          cp -r assets/mods site/assets/mods
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

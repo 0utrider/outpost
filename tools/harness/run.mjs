@@ -1,6 +1,6 @@
 /* Runs the real panel in a headless browser and checks what it does. Usage: node tools/harness/run.mjs [screenshot folder]
    Needs Playwright: set PLAYWRIGHT_FROM to a folder that has it installed. The network is stubbed. */
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
@@ -23,13 +23,14 @@ const browser = await chromium.launch();
 let bad = 0;
 const check = (name, ok, got) => { if (!ok) bad++; console.log(ok ? "ok  " : "FAIL", name, ok ? "" : JSON.stringify(got)); };
 
-async function open(query = "", { site = "up", versions = "2.1.0" } = {}) {
+async function open(query = "", { site = "up", versions = "2.1.0", list = null } = {}) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 720 } });
   page.setDefaultTimeout(6000);
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
   await page.route("https://0utrider.github.io/**", (r) => (site === "down" ? r.abort() : r.request().url().includes("/mods/") ? r.fulfill({ contentType: "text/html", body: "<body style='background:#17151d;color:#eee'><h1>Live page</h1><script>parent.postMessage({type:'outpost:ready'},'*')</script>" }) : r.fulfill({ status: 404, body: "" })));
   await page.route("https://raw.githubusercontent.com/**", (r) => (r.request().url().includes("dicey") ? r.fulfill({ json: { version: versions }, headers: { "access-control-allow-origin": "*" } }) : r.abort()));
+  if (list) await page.route("https://0utrider.github.io/outpost/catalog.json", (r) => r.fulfill({ json: list, headers: { "access-control-allow-origin": "*" } }));
   await page.goto(`${base}?${query}`);
   await page.waitForFunction(() => window.up).catch(() => { throw Error(`the harness did not start: ${page.errors.join("; ")}`); });
   return page;
@@ -162,6 +163,18 @@ async function offline() {
   check("no page errors", !p.errors.length, p.errors);
 }
 
+async function onlineList() {
+  const list = JSON.parse(readFileSync(join(root, "data/catalog.json"), "utf8"));
+  list.collabs = [{ title: "Only online", by: "someone", text: "x", url: "https://github.com/a/b" }];
+  const p = await open("", { list });
+  await go(p);
+  await p.waitForSelector(".oop-update");
+  await go(p, "outrider-outpost", "about");
+  check("the site's list replaces the shipped one", (await txt(p, ".oop-page")).includes("Only online") && !(await txt(p, ".oop-page")).includes("Combater"));
+  check("no Foundry button without a Foundry page", (await p.locator(".oop-iconlink").count()) === 1);
+  check("no page errors", !p.errors.length, p.errors);
+}
+
 async function player() {
   const p = await open("role=player&theme=light");
   await p.evaluate(() => { game.user.isGM = true; return game.settings.set("dicey", "policies", { holidayDice: { mode: "forced", value: false }, pick: { mode: "default", value: "featured" } }).then(() => { game.user.isGM = false; }); });
@@ -263,7 +276,7 @@ async function macro() {
   check("no page errors", !p.errors.length && !dev.errors.length, [p.errors, dev.errors]);
 }
 
-const results = await Promise.allSettled([gm(), states(), offline(), player(), narrow(), bridge(), macro()]);
+const results = await Promise.allSettled([gm(), states(), offline(), onlineList(), player(), narrow(), bridge(), macro()]);
 for (const r of results) if (r.status === "rejected") { bad++; console.log("FAIL", r.reason.message.split("\n").slice(0, 6).join(" | ")); }
 await browser.close();
 server.close();
