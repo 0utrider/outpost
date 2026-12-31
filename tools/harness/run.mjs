@@ -221,7 +221,7 @@ async function bridge() {
   const d = await p.evaluate(() => log.dialogs.map((x) => [x.content, x.buttons.map((b) => b.action).join()]));
   check("without Outpost: one popup for both modules, two buttons", d.length === 1 && d[0][0].includes("Dicey") && d[0][0].includes("Newcomer") && d[0][1] === "page,copy", d);
   const keys = await p.evaluate(async () => { const m = game.settings.menus; await new (m.get("dicey.outpostManifest").type)().render(); return [[...m.keys()].filter((k) => k.startsWith("dicey.")).join(), log.copied[0]]; });
-  check("two buttons in Game Settings", keys[0] === "dicey.outpostPage,dicey.outpostManifest" && keys[1].endsWith("/outpost/releases/latest/download/module.json"), keys);
+  check("two buttons in Game Settings", keys[0] === "dicey.oldWindow,dicey.outpostManifest" && keys[1].endsWith("/outpost/releases/latest/download/module.json"), keys);
   const quiet = await open("bridged=1");
   check("a module can stay out, and hide its button from players", await quiet.evaluate(() => game.settings.menus.get("newcomer.oldWindow").restricted === true && game.settings.menus.get("dicey.oldWindow").restricted === false));
   const both = await open("bridged=1&both=1");
@@ -239,6 +239,8 @@ async function bridge() {
   await p.evaluate(() => { openers.dicey(); });
   const again = await p.evaluate(() => [log.dialogs.length, log.dialogs[1]?.content]);
   check("macro without Outpost: the popup, for this module", again[0] === 2 && again[1].includes("Dicey") && !again[1].includes("Newcomer"), again);
+  await p.evaluate(() => new (game.settings.menus.get("dicey.oldWindow").type)().render());
+  check("an old macro copy without Outpost: the popup too", (await p.evaluate(() => log.dialogs.length)) === 3);
   const player = await open("bridge=missing&role=player");
   await player.waitForTimeout(700);
   await player.evaluate(() => { openers.dicey(); openers.newcomer(); });
@@ -250,6 +252,53 @@ async function bridge() {
   check("with Outpost: the button opens the module's page", (await on.locator(".oop-mod.is-open").getAttribute("data-mod")) === "dicey" && (await on.evaluate(() => log.dialogs.length)) === 0);
   await on.evaluate(() => { api.open("outrider-outpost"); openers.dicey("main"); });
   check("macro with Outpost: opens the module's page", (await on.locator(".oop-mod.is-open").getAttribute("data-mod")) === "dicey");
+}
+
+/** A module registers again without a page, with that page open. */
+async function pages() {
+  const p = await open("role=player");
+  const give = (...ids) => p.evaluate((ids) => api.register({ schema: 1, id: "dicey", title: "Things Got Dicey", sections: [["a", "sound"], ["b", "m1"], ["c", "m2"]].filter(([id]) => ids.includes(id)).map(([id, key]) => ({ id, label: `Page ${id}`, icon: "fa-solid fa-star", fields: [{ key, type: "switch", label: key }] })) }), ids);
+  const saveText = () => txt(p, "[data-action=save]");
+  await give("a", "b", "c");
+  await go(p, "dicey", "b");
+  await p.locator(`${row("m1")} .oop-toggle`).click();
+  await go(p, "dicey", "c");
+  await p.locator(`${row("m2")} .oop-toggle`).click();
+  await p.evaluate(() => { document.querySelector(".oop-page [data-row]").marked = true; });
+  await give("a", "b", "c");
+  check("registered again, same pages: the open page is left alone", (await p.evaluate(() => document.querySelector(".oop-page [data-row]").marked)) === true && (await saveText()).includes("2 changes"));
+  await give("a", "b");
+  check("the open page is taken away: another one shows", (await txt(p, ".oop-page h2")) === "Page a" && (await p.locator(row("m2")).count()) === 0 && (await p.locator('.oop-kids [aria-current="page"]').getAttribute("data-section")) === "a");
+  check("its edit is dropped, the other stays", (await saveText()).includes("1 change") && (await p.locator('.oop-kids [data-section="b"] .oop-dot').count()) === 1, await saveText());
+  await p.locator("[data-action=save]").click();
+  await p.waitForFunction(() => game.settings.get("dicey", "m1") === false);
+  check("Save does not store the dropped one", await p.evaluate(() => game.settings.get("dicey", "m2") === true && !log.writes.some(([k]) => k === "dicey.m2")));
+  await give("a", "b", "c");
+  check("the page is back in the menu", (await p.locator('.oop-kids [data-section="c"]').count()) === 1);
+  await go(p, "dicey", "c");
+  await p.locator(`${row("m2")} .oop-toggle`).click();
+  await go(p, "dicey", "a");
+  await give("a", "b");
+  check("an edit on a page taken away elsewhere is dropped too", await p.locator("[data-action=save]").isDisabled());
+  await give("a", "b", "c");
+  await p.fill(".oop-search", "page");
+  await give("a", "b");
+  check("search results follow, and the search stays", (await p.locator(row("m2")).count()) === 0 && (await p.locator(row("m1")).count()) === 1 && (await p.inputValue(".oop-search")) === "page");
+  const note = p.locator(".oop-top p");
+  await go(p, "dicey");
+  check("the header line shows on a page with settings", await note.isVisible());
+  await p.evaluate(() => api.register({ schema: 1, id: "newcomer", title: "Newcomer", sections: [{ id: "tools", label: "Tools", icon: "fa-solid fa-star", fields: [{ key: "go", type: "button", label: "Tool", buttonLabel: "Open" }] }] }));
+  await go(p, "newcomer");
+  check("a module with only buttons: no Reset, Save or header line", (await p.locator("[data-action=save], [data-action=resetModule]").count()) === 0 && !(await note.isVisible()));
+  await go(p, "dicey");
+  await p.locator(`${row("sound")} .oop-toggle`).click();
+  await go(p, "newcomer");
+  await p.evaluate(() => api.register({ schema: 1, id: "newcomer", title: "Newcomer", sections: [] }));
+  check("a module's last page is taken away: Home shows", (await txt(p, ".oop-page h2")) === "Your modules");
+  await p.evaluate(() => api.register({ schema: 1, id: "newcomer", title: "Newcomer", sections: [{ id: "tools", label: "Tools", icon: "fa-solid fa-star", fields: [{ key: "go", type: "button", label: "Tool", buttonLabel: "Open" }] }] }));
+  await go(p, "newcomer");
+  check("unless something else is unsaved", (await p.locator("[data-action=save]").isEnabled()) && (await note.isVisible()));
+  check("no page errors", !p.errors.length, p.errors);
 }
 
 async function macro() {
@@ -276,7 +325,7 @@ async function macro() {
   check("no page errors", !p.errors.length && !dev.errors.length, [p.errors, dev.errors]);
 }
 
-const results = await Promise.allSettled([gm(), states(), offline(), onlineList(), player(), narrow(), bridge(), macro()]);
+const results = await Promise.allSettled([gm(), states(), offline(), onlineList(), player(), narrow(), bridge(), pages(), macro()]);
 for (const r of results) if (r.status === "rejected") { bad++; console.log("FAIL", r.reason.message.split("\n").slice(0, 6).join(" | ")); }
 await browser.close();
 server.close();

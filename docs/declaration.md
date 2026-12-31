@@ -32,7 +32,13 @@ else ui.notifications.warn("Things Got Dicey is not active in this world.");
 ```
 
 `menuKey` is the key the old window had in `registerMenu`. Macros that people copied from the old one look the window up by that key, so with it they
-open the panel too. Without Outpost there is no such menu, and an old copy says the module is not active: only the updated macro shows the popup.
+open the panel too, or the popup when Outpost is not active (bridge version 2; with version 1 they say the module is not active).
+
+### Pages that come and go
+
+`register` can be called again at any time with a new declaration for the same `id`, when a page depends on a world switch for example. An open panel
+follows (from Outpost 1.0.3): if the page on screen is gone, it goes to the module's first page, and unsaved edits to fields that no longer exist are dropped.
+Edits to every other field stay.
 
 Without the bridge: `Hooks.once("outriderOutpost.register", (outpost) => outpost.register(declaration))`, and
 `game.modules.get("outrider-outpost").api.open("dicey", "holidays")` to open a page. The hook fires during `setup`.

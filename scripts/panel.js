@@ -171,12 +171,28 @@ export class OutpostPanel extends ApplicationV2 {
   /** Whether an active module has anything here for this user. */
   #shown = (id) => (declarationOf(id) ? sectionsOf(id).length > 0 : game.user.isGM || legacyMenus(id).length > 0);
 
+  /** After a module registers again: edits on pages it took away go, and a page that is gone makes room for one that exists. */
+  #followPages() {
+    const find = (id, key) => sectionsOf(id).flatMap((s) => visible(id, s)).find((f) => f.key === key);
+    for (const [key, d] of this.#drafts) {
+      const f = find(d.id, d.f.key);
+      if (f) d.f = f;
+      else this.#drafts.delete(key);
+    }
+    const goneRow = [...this.element.querySelectorAll(".oop-page [data-row]")].some((r) => !find(r.dataset.mod, r.dataset.row));
+    const gonePage = !!this.#section && !sectionsOf(this.#mod).some((s) => s.id === this.#section);
+    if (gonePage && !this.#query) this.#go(this.#current() ? this.#mod : DATA_ID);
+    else if (goneRow) this.#drawFields();
+    else this.#drawIfIdle();
+    this.#drawFoot();
+  }
+
   #drawNav() {
     const nav = this.element.querySelector(".oop-nav");
     const focus = nav.contains(document.activeElement) ? [document.activeElement.dataset.mod, document.activeElement.dataset.section] : null;
     const gm = game.user.isGM;
     const dirty = new Set(this.#changed().map((d) => d.id));
-    const dirtySections = new Set(this.#changed().map((d) => `${d.id} ${sectionsOf(d.id).find((s) => fieldsIn(s).includes(d.f))?.id}`));
+    const dirtySections = new Set(this.#changed().map((d) => `${d.id} ${sectionsOf(d.id).find((s) => fieldsIn(s).some((f) => f.key === d.f.key))?.id}`));
     const dot = `<b class="oop-dot" role="img" aria-label="${esc(T("Unsaved"))}" data-tooltip="${esc(T("Unsaved"))}"></b>`;
     const node = (id) => {
       const status = id === DATA_ID ? "active" : statusOf(id);
@@ -293,7 +309,10 @@ export class OutpostPanel extends ApplicationV2 {
     if (status === "active") left += this.#footer().map((b, i) => `<button type="button" class="oop-link" data-action="footerButton" data-index="${i}" ${b.hint ? `data-tooltip="${esc(text(b.hint))}"` : ""}>${b.icon ? icon(b.icon) : ""} ${esc(text(b.label))}</button>`).join("");
     if (status === "active" && hasMacros(declarationOf(id))) left += `<button type="button" class="oop-link" data-action="macros" data-tooltip="${esc(T("Macros.Hint"))}">${icon("fa-solid fa-code")} ${esc(T("Macros.Label"))}</button>`;
     if (status === "none") left += url(infoOf(id).repo, "GitHub", icon("fa-brands fa-github"));
-    const fields = status === "active" && !this.#query && this.#current() && !this.#current().html;
+    // A module with only buttons and notes has nothing to reset or save.
+    const values = status === "active" && sectionsOf(id).some((s) => !s.html && fieldsIn(s).some(hasValue));
+    const fields = values && !this.#query && this.#current() && !this.#current().html;
+    this.element.querySelector(".oop-top p").hidden = status === "active" && !values && !this.#query && !n;
     const name = id === DATA_ID ? T("Short") : nameOf(id);
     this.element.querySelector(".oop-foot").innerHTML = `<div class="oop-links">${left}</div><div class="oop-actions">
       ${status === "none" ? `<button type="button" class="oop-primary" data-action="copyManifest">${icon("fa-solid fa-copy")} ${esc(T("CopyManifest"))}</button>` : ""}
@@ -552,10 +571,10 @@ export class OutpostPanel extends ApplicationV2 {
     for (const id of registeredIds()) attempt(`closing ${id}`, () => declarationOf(id).onClose?.());
   }
 
-  /** A module registered while the panel was open. */
+  /** A module registered, or registered again, while the panel was open. */
   static refreshOpen() {
     const panel = OutpostPanel.#instance;
-    if (panel?.rendered) panel.#drawIfIdle();
+    if (panel?.rendered) panel.#followPages();
   }
 
   // --- actions -----------------------------------------------------------------------------------------------
