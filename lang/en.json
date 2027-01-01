@@ -14,7 +14,7 @@
       "Unreachable": "The full page could not be loaded, so this is the short version."
     },
     "Field": {
-      "showMore": { "Name": "Show modules I do not have", "Hint": "Lists them at the bottom of the menu. Players never see that list." },
+      "showMore": { "Name": "Show modules that are not installed", "Hint": "Lists them at the bottom of the menu, with the ones for other game systems. Players never see that list." },
       "online": { "Name": "Go online for pages and updates", "Hint": "Module pages and the family list come from 0utrider.github.io, version numbers from GitHub, at most once a day. Nothing about your world is sent. Off uses the list shipped with this module." },
       "notify": { "Name": "Tell me about new modules and major updates", "Hint": "One quiet notice when the world loads. Never for minor updates." }
     },
@@ -67,6 +67,7 @@
     "NoMatchHint": "No setting matches \"{query}\".",
     "ShowMenu": "Show the module list",
     "Unsaved": "Unsaved changes",
+    "More": { "Hide": "Hide not installed", "Show": "Show not installed ({n})", "Hint": "Modules you do not have, and those for other game systems" },
     "Get": "Get",
     "GetIt": "Get it",
     "Settings": "Settings",

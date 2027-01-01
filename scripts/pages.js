@@ -11,7 +11,7 @@ const link = (url, label, cls = "") => `<a class="${cls}" href="${esc(webUrl(url
 /** A small button to a module's page elsewhere. Nothing when the list has no such page, or no safe link. */
 const iconLink = (url, label, inner) => (webUrl(url) ? `<a class="oop-iconlink" href="${esc(webUrl(url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" data-tooltip="${esc(label)}">${inner}</a>` : "");
 const collab = (c) => `<li class="oop-item"><div><strong>${esc(c.title)}</strong> <span class="oop-quiet">${esc(T("About.By", { name: c.by }))}</span><p>${esc(c.text)}</p></div>
-      <span class="oop-iconlinks">${iconLink(c.foundry, T("About.OnFoundry", { name: c.title }), '<img src="icons/vtt-512.png" alt="">')}${iconLink(c.url, T("About.OnGitHub", { name: c.title }), icon("fa-brands fa-github"))}</span></li>`;
+      <span class="oop-iconlinks">${iconLink(c.foundry, T("About.OnFoundry", { name: c.title }), icon("oop-mark oop-mark-foundry"))}${iconLink(c.url, T("About.OnGitHub", { name: c.title }), icon("oop-mark oop-mark-github"))}</span></li>`;
 
 export const outpost = {
   schema: 1,

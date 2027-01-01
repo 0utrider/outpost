@@ -69,6 +69,10 @@ Modules by other authors that I have contributed to: [Necromancer Thrall Helper]
 The settings panel layout is inspired by [Animater](https://github.com/roi007leaf/animater) by roi007leaf and
 contributors (GPL-3.0). The code is our own.
 
+Link icons: Foundry VTT from [Simple Icons](https://simpleicons.org) (CC0 1.0), GitHub from
+[Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers (Apache 2.0, see
+`assets/icons/LICENSE-Apache-2.0.txt`). Both names and logos belong to their owners.
+
 ## License
 
 GPL-3.0-or-later. See `LICENSE`.

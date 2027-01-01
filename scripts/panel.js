@@ -15,7 +15,7 @@ import { readRow, rowHtml } from "./fields.js";
 import { hasMacros, showMacros } from "./macros.js";
 import { frameHtml, legacyHtml, legacyMenus, offHtml, otherHtml, shortHtml, supportInfo, systemNames } from "./pages.js";
 import { declarationOf, fieldsIn, hasValue, onRegister, registeredIds } from "./registry.js";
-import { getSetting } from "./settings.js";
+import { getSetting, setSetting } from "./settings.js";
 import { attempt, esc, hintText, icon, sameValue, T, text, webUrl } from "./util.js";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
@@ -47,6 +47,7 @@ export class OutpostPanel extends ApplicationV2 {
     actions: {
       go: OutpostPanel.#onGo,
       menu: OutpostPanel.#onMenu,
+      more: OutpostPanel.#onMore,
       save: OutpostPanel.#onSave,
       resetField: OutpostPanel.#onResetField,
       resetModule: OutpostPanel.#onResetModule,
@@ -103,7 +104,7 @@ export class OutpostPanel extends ApplicationV2 {
         <input type="search" class="oop-search" placeholder="${esc(T("Search"))}" aria-label="${esc(T("Search"))}" autocomplete="off" spellcheck="false">
         <p>${esc(T(game.user.isGM ? "NoteGM" : "Note"))}</p>
       </header>
-      <div class="oop-body"><nav class="oop-nav" aria-label="${esc(T("Menu.Modules"))}"></nav><section class="oop-page"></section></div>
+      <div class="oop-body"><nav class="oop-nav" aria-label="${esc(T("Menu.Modules"))}"><div class="oop-list"></div><div class="oop-navfoot"></div></nav><section class="oop-page"></section></div>
       <footer class="oop-foot"></footer>`;
     return root;
   }
@@ -211,9 +212,13 @@ export class OutpostPanel extends ApplicationV2 {
       return `<button type="button" class="oop-mod is-${status}${open ? " is-open" : ""}" data-action="go" data-mod="${esc(id)}" ${here ? 'aria-current="page"' : ""} ${tree ? `aria-expanded="${open}"` : ""}><img src="${esc(infoOf(id).image)}" alt=""><span>${esc(id === DATA_ID ? T("Short") : nameOf(id))}</span>${mark}${tree ? '<i class="fa-solid fa-chevron-right oop-chevron" inert></i>' : ""}</button>${kids}`;
     };
     const { active, off, none } = family();
-    const more = getSetting("showMore") ? none : none.filter((id) => id === this.#mod);
+    const showMore = getSetting("showMore");
+    // The open module stays listed, so the menu always shows where you are.
+    const more = showMore ? none : none.filter((id) => id === this.#mod);
+    const moreButton = none.length ? `<button type="button" class="oop-more" data-action="more" data-tooltip="${esc(T("More.Hint"))}">${icon(showMore ? "fa-solid fa-eye-slash" : "fa-solid fa-eye")}<span>${esc(showMore ? T("More.Hide") : T("More.Show", { n: none.length }))}</span></button>` : "";
     const group = (label, ids) => (ids.length ? `<h4>${esc(T(label))}</h4>${ids.map(node).join("")}` : "");
-    nav.innerHTML = node(DATA_ID) + group("Status.active", active.filter(this.#shown)) + (gm ? group("Status.off", off) + group("Status.none", more.filter((id) => !otherSystems(id))) + group("Status.other", more.filter(otherSystems)) : "");
+    nav.querySelector(".oop-navfoot").innerHTML = gm ? moreButton : "";
+    nav.querySelector(".oop-list").innerHTML = node(DATA_ID) + group("Status.active", active.filter(this.#shown)) + (gm ? group("Status.off", off) + group("Status.none", more.filter((id) => !otherSystems(id))) + group("Status.other", more.filter(otherSystems)) : "");
     if (focus) [...nav.querySelectorAll("button")].find((b) => b.dataset.mod === focus[0] && b.dataset.section === focus[1])?.focus({ preventScroll: true });
   }
 
@@ -308,7 +313,7 @@ export class OutpostPanel extends ApplicationV2 {
     let left = url(SITE, T("Short"), `<img src="modules/${PACKAGE_ID}/assets/outpost-128.webp" alt="">`, T("SiteHint"));
     if (status === "active") left += this.#footer().map((b, i) => `<button type="button" class="oop-link" data-action="footerButton" data-index="${i}" ${b.hint ? `data-tooltip="${esc(text(b.hint))}"` : ""}>${b.icon ? icon(b.icon) : ""} ${esc(text(b.label))}</button>`).join("");
     if (status === "active" && hasMacros(declarationOf(id))) left += `<button type="button" class="oop-link" data-action="macros" data-tooltip="${esc(T("Macros.Hint"))}">${icon("fa-solid fa-code")} ${esc(T("Macros.Label"))}</button>`;
-    if (status === "none") left += url(infoOf(id).repo, "GitHub", icon("fa-brands fa-github"));
+    if (status === "none") left += url(infoOf(id).repo, "GitHub", icon("oop-mark oop-mark-github"));
     // A module with only buttons and notes has nothing to reset or save.
     const values = status === "active" && sectionsOf(id).some((s) => !s.html && fieldsIn(s).some(hasValue));
     const fields = values && !this.#query && this.#current() && !this.#current().html;
@@ -592,6 +597,11 @@ export class OutpostPanel extends ApplicationV2 {
 
   static #onMenu(_event, target) {
     target.setAttribute("aria-expanded", String(this.element.querySelector(".oop-root").classList.toggle("show-nav")));
+  }
+
+  /** Stored at once: it only changes the menu. An unsaved edit of the same setting follows in #onElsewhere. */
+  static #onMore() {
+    return setSetting("showMore", !getSetting("showMore"));
   }
 
   static #onSave() {

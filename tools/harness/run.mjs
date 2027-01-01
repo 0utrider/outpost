@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_FROM ?? process.cwd()}/`)("playwright");
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const TYPES = { ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".html": "text/html", ".webp": "image/webp" };
+const TYPES = { ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".html": "text/html", ".webp": "image/webp", ".svg": "image/svg+xml" };
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replaceAll("\\", "/").replace(/^\/modules\/outrider-outpost\//, "/");
   const file = join(root, path);
@@ -151,7 +151,31 @@ async function states() {
   await p.locator(`${row("showMore")} .oop-toggle`).click();
   await p.locator("[data-action=save]").click();
   await p.waitForFunction(() => !document.querySelector(".oop-nav").innerText.includes("Not installed"));
-  check("the list of others can be hidden", true);
+  check("the list of others can be hidden", !(await txt(p, ".oop-nav")).includes("For other game systems"));
+  const more = p.locator(".oop-more");
+  check("the menu button offers them back, with a count", /Show not installed \(\d+\)/.test(await more.innerText()), await more.innerText());
+  await shot(p, "real-menu-short");
+  await more.click();
+  await p.waitForFunction(() => /Not installed[^]*For other game systems/.test(document.querySelector(".oop-nav").innerText));
+  check("the menu button stores at once, the open Settings page follows, focus stays", await p.evaluate(() => game.settings.get("outrider-outpost", "showMore") === true && document.querySelector("[data-row=showMore] [data-input]").checked && document.activeElement.matches(".oop-more")));
+  await p.locator(`${row("showMore")} .oop-toggle`).click();
+  await more.click();
+  check("an unsaved edit of the same setting settles", (await p.evaluate(() => game.settings.get("outrider-outpost", "showMore"))) === false && (await p.locator("[data-action=save]").isDisabled()));
+  await go(p, "outrider-web-tools");
+  check("an open module stays in the short menu", (await p.locator('.oop-mod[data-mod="outrider-web-tools"]').count()) === 1 && (await p.locator('.oop-mod[data-mod="outrider-cantrips"]').count()) === 0);
+  await go(p, "outrider-outpost", "home");
+  await shot(p, "real-home-short");
+  await more.click();
+  await p.waitForFunction(() => document.querySelector(".oop-nav").innerText.includes("Not installed"));
+  await shot(p, "real-menu-full");
+  check("a long menu scrolls, the button stays in view", await p.evaluate(() => {
+    const panel = document.querySelector(".oop-panel"), list = document.querySelector(".oop-list"), was = panel.style.height;
+    panel.style.height = "360px";
+    const foot = document.querySelector(".oop-foot").getBoundingClientRect(), b = document.querySelector(".oop-more").getBoundingClientRect();
+    const ok = list.scrollHeight > list.clientHeight && b.height > 0 && b.bottom <= foot.top + 1;
+    panel.style.height = was;
+    return ok;
+  }));
   check("no page errors", !p.errors.length, p.errors);
 }
 
@@ -199,6 +223,7 @@ async function player() {
   await go(p, "newcomer");
   check("world settings are left out", (await p.locator(row("worldly")).count()) === 0 && (await p.locator(row("matrix")).count()) === 1);
   await go(p, "outrider-web-tools");
+  check("players get no button for the list of others", (await p.locator(".oop-more").count()) === 0);
   check("a player cannot open a module that is not here", (await txt(p, ".oop-page h2")) === "Your modules");
   check("no online requests for players", !(await p.evaluate(() => log.writes.some(([k]) => k.endsWith(".cache")))));
   check("no page errors", !p.errors.length, p.errors);
